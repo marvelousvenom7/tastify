@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tastify Family Dhaba</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+* { box-sizing: border-box; margin:0; padding:0; font-family: 'Poppins', sans-serif; }
+body { display: flex; height: 100vh; background: #f8f8f8; }
+.category-panel { width: 15%; background: #fff; border-right: 1px solid #ddd; padding: 20px; }
+.category-panel h3 { margin-bottom: 15px; color: #333; font-size: 26px; font-weight: 600; }
+.category { padding: 14px; margin-bottom: 12px; background: #f3f3f3; border-radius: 6px; cursor: pointer; transition: 0.2s; text-align: center; font-size: 18px; font-weight: 600; }
+.category:hover, .category.active { background: #ff9800; color: #fff; }
+.menu-billing-container { display: flex; width: 85%; }
+.menu-panel { width: 60%; padding: 20px; overflow-y: auto; background: #fff; position: relative; }
+.menu-header { position: sticky; top: 0; background: #fff; z-index: 10; padding-bottom: 10px; }
+h2 { margin-bottom: 15px; color: #333; font-size: 26px; font-weight: 600; }
+.search-bar input { width: 100%; padding: 10px 12px; border-radius: 5px; border: 1px solid #ccc; font-size: 16px; margin-bottom: 10px; }
+#foodItemsContainer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 10px; }
+.food-item { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 140px; padding: 20px; border: 1px solid #eee; border-radius: 10px; cursor: pointer; transition: 0.3s; text-align: center; background: #fff; font-size: 16px; font-weight: 500; }
+.food-item:hover { background: #fafafa; transform: translateY(-3px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+.billing-panel { width: 40%; padding: 20px; background: #f3f3f3; display: flex; flex-direction: column; }
+.billing-items { flex: 1; overflow-y: auto; margin-bottom: 20px; }
+.billing-header, .billing-item { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 5px; align-items: center; margin-bottom: 10px; font-size: 18px; }
+.billing-header { font-weight: 600; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
+.billing-item { border-bottom: 1px solid #ccc; padding: 5px 0; }
+.billing-item span { overflow-wrap: break-word; }
+.billing-item span:last-child { display: flex; justify-content: flex-start; gap: 5px; }
+.total { font-size: 22px; font-weight: 600; margin-bottom: 12px; }
+.billing-item button { padding: 4px 7px; border: none; border-radius: 3px; cursor: pointer; font-size: 14px; }
+.billing-item button.minus { background: #ff5722; color: #fff; }
+.billing-item button.minus:hover { background: #e64a19; }
+.billing-item button.plus { background: #4caf50; color: #fff; }
+.billing-item button.plus:hover { background: #388e3c; }
+.billing-item button.delete { background: #9e9e9e; color: #fff; }
+.billing-item button.delete:hover { background: #616161; }
+button.generate, button.place { padding: 12px; border: none; border-radius: 5px; cursor: pointer; background: #8bc34a; color: #fff; font-weight: 600; font-size: 16px; transition: 0.2s; margin-bottom: 10px; width: 100%; }
+button.generate:hover, button.place:hover { background: #7cb342; }
+
+/* Popup styling */
+#popup {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #4caf50;
+    color: #fff;
+    padding: 15px 25px;
+    border-radius: 8px;
+    font-size: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-20px);
+    transition: opacity 0.5s, transform 0.5s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+#popup.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+@media(max-width: 1200px){ #foodItemsContainer { grid-template-columns: repeat(3, 1fr); } }
+@media(max-width: 900px){ #foodItemsContainer { grid-template-columns: repeat(2, 1fr); } }
+@media(max-width: 600px){
+    body { flex-direction: column; }
+    .category-panel { width: 100%; display: flex; overflow-x: auto; padding: 10px; }
+    .category-panel h3 { display: none; }
+    .category { flex: 1; margin-right: 10px; }
+    .menu-billing-container { flex-direction: column; width: 100%; }
+    .menu-panel, .billing-panel { width: 100%; }
+    #foodItemsContainer { grid-template-columns: repeat(2, 1fr); gap: 15px; }
+}
+</style>
+</head>
+<body>
+
+<div class="category-panel">
+    <h3>Categories</h3>
+</div>
+
+<div class="menu-billing-container">
+    <div class="menu-panel">
+        <div class="menu-header">
+            <h2>Menu</h2>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search for food..." onkeyup="searchFood()">
+            </div>
+        </div>
+        <div id="foodItemsContainer"></div>
+    </div>
+
+    <div class="billing-panel">
+        <h2>Billing</h2>
+        <div class="billing-items" id="billing-items">
+            <div class="billing-header">
+                <span>Item</span>
+                <span>Price</span>
+                <span>Qty</span>
+                <span>Action</span>
+            </div>
+            <p>No items added</p>
+        </div>
+        <div class="total" id="total">Total: ₹0</div>
+        <button class="place" onclick="placeOrder()">Place Order</button>
+        <button class="generate" onclick="generatePDF()">Generate Bill PDF</button>
+    </div>
+</div>
+
+<div id="popup">Order Placed Successfully!</div>
+
+<script>
+const { jsPDF } = window.jspdf;
+let foods = [];
+let bill = {};
+let currentCategory = 'All';
+
+// Fetch menu.json and initialize
+fetch('menu.json')
+  .then(response => response.json())
+  .then(data => {
+    foods = data;
+    populateCategories();
+    displayFoodItems(foods);
+  })
+  .catch(err => console.error('Error loading menu.json:', err));
+
+function populateCategories() {
+    const categoryPanel = document.querySelector('.category-panel');
+    const categories = [...new Set(foods.map(f => f.category))];
+    categoryPanel.innerHTML = '<h3>Categories</h3>';
+    categoryPanel.innerHTML += `<div class="category active" onclick="filterCategory('All', event)">All</div>`;
+    categories.forEach(cat => {
+        categoryPanel.innerHTML += `<div class="category" onclick="filterCategory('${cat}', event)">${cat}</div>`;
+    });
+}
+
+function displayFoodItems(items){
+    const container = document.getElementById('foodItemsContainer');
+    container.innerHTML = '';
+    items.forEach(food => {
+        const div = document.createElement('div');
+        div.className = 'food-item';
+        div.onclick = () => addToBill(food);
+        div.innerHTML = `<div class="food-info"><h4>${food.name}</h4><span>₹${food.price}</span></div>`;
+        container.appendChild(div);
+    });
+}
+
+function addToBill(food){
+    if(bill[food.name]) bill[food.name].quantity += 1;
+    else bill[food.name] = { price: food.price, quantity: 1 };
+    renderBill();
+}
+
+function renderBill() {
+    const billingItems = document.getElementById('billing-items');
+    billingItems.innerHTML = `
+        <div class="billing-header">
+            <span>Item</span>
+            <span>Price</span>
+            <span>Qty</span>
+            <span>Action</span>
+        </div>`;
+    let total = 0;
+    if(Object.keys(bill).length === 0) billingItems.innerHTML += '<p>No items added</p>';
+    for(let item in bill){
+        const div = document.createElement('div');
+        div.className = 'billing-item';
+        div.innerHTML = `
+            <span>${item}</span>
+            <span>₹${bill[item].price}</span>
+            <span>${bill[item].quantity}</span>
+            <span style="display:flex; gap:5px;">
+                <button class="minus" onclick="decreaseQuantity('${item}')">-</button>
+                <button class="plus" onclick="increaseQuantity('${item}')">+</button>
+                <button class="delete" onclick="deleteItem('${item}')">🗑️</button>
+            </span>
+        `;
+        billingItems.appendChild(div);
+        total += bill[item].price * bill[item].quantity;
+    }
+    document.getElementById('total').innerText = 'Total: ₹' + total;
+}
+
+function increaseQuantity(itemName){ bill[itemName].quantity +=1; renderBill(); }
+function decreaseQuantity(itemName){ bill[itemName].quantity -=1; if(bill[itemName].quantity <=0) delete bill[itemName]; renderBill(); }
+function deleteItem(itemName){ delete bill[itemName]; renderBill(); }
+
+function generatePDF(){
+    if(Object.keys(bill).length ===0){ alert('No items in bill!'); return; }
+    const doc = new jsPDF();
+    doc.setFontSize(20); doc.text("🍴 My Restaurant POS", 14, 20);
+    const date = new Date();
+    doc.setFontSize(12); doc.text(`Date: ${date.toLocaleDateString()}  Time: ${date.toLocaleTimeString()}`, 14, 28);
+    doc.setFontSize(14); let y = 38; doc.text("Items:", 14, y); y += 8; doc.setFontSize(12);
+    for(let item in bill){ doc.text(`${item} x ${bill[item].quantity} = ₹${bill[item].price * bill[item].quantity}`, 14, y); y +=8; }
+    doc.setFontSize(14); doc.text(document.getElementById('total').innerText, 14, y+10);
+    doc.save('Bill.pdf');
+}
+
+function filterCategory(category, event){ 
+    currentCategory = category; 
+    document.querySelectorAll('.category').forEach(c => c.classList.remove('active')); 
+    event.target.classList.add('active'); 
+    displayFoodItems(category==='All'? foods : foods.filter(f => f.category === category)); 
+}
+
+function searchFood(){ 
+    const query = document.getElementById('searchInput').value.toLowerCase(); 
+    const filtered = foods.filter(f => f.name.toLowerCase().includes(query) && (currentCategory==='All' || f.category === currentCategory)); 
+    displayFoodItems(filtered); 
+}
+
+// --- PLACE ORDER FUNCTION ---
+function placeOrder() {
+    if(Object.keys(bill).length === 0){
+        alert('No items in bill!');
+        return;
+    }
+    const orderId = 'TFD' + Math.floor(1000 + Math.random() * 9000);
+    const popup = document.getElementById('popup');
+    popup.innerHTML = `Order Placed Successfully!<br>Order ID: #${orderId}`;
+    popup.classList.add('show');
+
+    setTimeout(() => {
+        popup.classList.remove('show');
+    }, 2500);
+
+    // Clear billing cart after order
+    bill = {};
+    renderBill();
+}
+</script>
+
+</body>
+</html>

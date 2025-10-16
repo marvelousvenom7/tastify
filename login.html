@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tastify Family Dhaba - Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin:0; padding:0; font-family: 'Poppins', sans-serif; }
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: #f8f8f8; /* soft light background */
+}
+
+.login-container {
+    background: #fff;
+    padding: 50px 45px; /* increased padding */
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    width: 400px; /* increased width */
+    max-width: 90%;
+    text-align: center;
+}
+
+.login-container h2 {
+    color: #333;
+    margin-bottom: 30px;
+    font-weight: 600;
+    font-size: 28px; /* slightly bigger heading */
+}
+
+.login-container input {
+    width: 100%;
+    padding: 14px 16px; /* larger input */
+    margin-bottom: 20px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+.login-container input:focus {
+    border-color: #8bc34a;
+    outline: none;
+    box-shadow: 0 0 8px rgba(139,195,74,0.4);
+}
+
+.login-container button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #8bc34a;
+    color: #fff;
+    font-size: 18px; /* larger button text */
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.login-container button:hover {
+    background: #7cb342;
+}
+
+.login-container .note {
+    margin-top: 18px;
+    font-size: 14px;
+    color: #666;
+}
+
+@media(max-width: 500px){
+    .login-container { width: 95%; padding: 35px 25px; }
+}
+</style>
+</head>
+<body>
+
+<div class="login-container">
+    <h2>Employee Login</h2>
+    <input type="text" id="username" placeholder="Username" required>
+    <input type="password" id="password" placeholder="Password" required>
+    <button onclick="login()">Login</button>
+    <div class="note">Use any dummy credentials for now</div>
+</div>
+
+<script>
+function login() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+
+    if(username === '' || password === '') {
+        alert('Please enter username and password!');
+        return;
+    }
+
+    // Dummy login
+    if(username === 'admin' && password === 'admin123') {
+        alert('Login successful!');
+        window.location.href = 'index.html';
+    } else {
+        alert('Invalid credentials! Use username: admin, password: admin123');
+    }
+}
+</script>
+
+</body>
+</html>
